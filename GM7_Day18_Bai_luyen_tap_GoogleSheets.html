@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM7 - Day 18 | Bài luyện tập</title>
+<style>
+  :root{
+    --bg: #F6F7F5;
+    --card: #FFFFFF;
+    --ink: #24322E;
+    --muted: #62716B;
+    --line: #DDE3DF;
+    --accent: #2F6F5E;
+    --accent-soft: #E6F0EC;
+    --wrong: #B4433A;
+    --wrong-soft: #FBEAE8;
+    --right: #2F6F5E;
+    --right-soft: #E6F0EC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family: "Segoe UI", Verdana, Arial, sans-serif;
+    line-height:1.55;
+    padding-bottom:80px;
+  }
+  header{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:28px 20px 22px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.5rem;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:.95rem;
+  }
+  .name-field{
+    margin-top:16px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    font-size:.95rem;
+  }
+  .name-field input{
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    background:transparent;
+    padding:4px 2px;
+    font-size:.95rem;
+    width:220px;
+    outline:none;
+  }
+  .name-field input:focus{ border-bottom-color:var(--accent); }
+
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:24px 16px 40px;
+  }
+
+  .section{
+    margin-bottom:34px;
+  }
+  .section-title{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--accent);
+    margin:0 0 10px;
+    padding-bottom:6px;
+    border-bottom:2px solid var(--accent-soft);
+  }
+  .passage{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    font-size:.98rem;
+    color:#3B4842;
+  }
+  .passage strong{ color:var(--ink); }
+  .passage.small-note{
+    font-style:italic;
+    color:var(--muted);
+    background:var(--accent-soft);
+    border:none;
+  }
+
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    margin-bottom:14px;
+  }
+  .qhead{
+    display:flex;
+    gap:10px;
+    align-items:baseline;
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  .qnum{
+    color:var(--accent);
+    min-width:28px;
+  }
+  .qtext{ flex:1; }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-left:38px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    cursor:pointer;
+    transition: border-color .15s, background .15s;
+    font-size:.95rem;
+  }
+  .opt:hover{ border-color:var(--accent); }
+  .opt input{ margin-top:3px; cursor:pointer; }
+  .opt.selected{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .opt.correct-answer{
+    border-color:var(--right);
+    background:var(--right-soft);
+  }
+  .opt.wrong-answer{
+    border-color:var(--wrong);
+    background:var(--wrong-soft);
+  }
+  .tag{
+    font-size:.78rem;
+    font-weight:700;
+    margin-left:8px;
+    padding:1px 8px;
+    border-radius:10px;
+  }
+  .tag.right{ background:var(--right); color:#fff; }
+  .tag.wrong{ background:var(--wrong); color:#fff; }
+
+  .explain{
+    display:none;
+    margin:10px 0 0 38px;
+    padding:10px 12px;
+    background:#FBFAF3;
+    border-left:3px solid var(--accent);
+    font-size:.9rem;
+    color:#4A4A3E;
+    border-radius:0 6px 6px 0;
+  }
+  .explain.show{ display:block; }
+
+  .toolbar{
+    position:sticky;
+    bottom:0;
+    background:var(--card);
+    border-top:1px solid var(--line);
+    padding:14px 16px;
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:inherit;
+    font-size:1rem;
+    font-weight:600;
+    padding:11px 26px;
+    border-radius:6px;
+    border:1.5px solid var(--accent);
+    cursor:pointer;
+    background:var(--accent);
+    color:#fff;
+    transition: opacity .15s;
+  }
+  button.secondary{
+    background:#fff;
+    color:var(--accent);
+  }
+  button:hover{ opacity:.88; }
+  button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+  }
+
+  .score-panel{
+    max-width:760px;
+    margin:0 auto 20px;
+    padding:0 16px;
+    display:none;
+  }
+  .score-panel.show{ display:block; }
+  .score-box{
+    background:var(--card);
+    border:1.5px solid var(--accent);
+    border-radius:10px;
+    padding:22px;
+    text-align:center;
+  }
+  .score-box .big{
+    font-size:2.4rem;
+    font-weight:800;
+    color:var(--accent);
+  }
+  .score-box .small{
+    color:var(--muted);
+    font-size:.95rem;
+    margin-top:4px;
+  }
+
+  .progress{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 16px 10px;
+    color:var(--muted);
+    font-size:.9rem;
+    text-align:right;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My New Healthy Habits &mdash; Bài luyện tập</h1>
+  <p>GM7 &ndash; Day 18 &nbsp;|&nbsp; Câu 17 &ndash; 40</p>
+  <div class="name-field">
+    <label for="studentName">Họ và tên:</label>
+    <input type="text" id="studentName" placeholder="Nhập họ và tên" autocomplete="name">
+  </div>
+  <div class="name-field">
+    <label for="studentClass">Lớp:</label>
+    <input type="text" id="studentClass" placeholder="Ví dụ: 7A1" autocomplete="off">
+  </div>
+  <div id="submitStatus" style="margin-top:10px; font-size:.9rem; color:var(--muted);"></div>
+</header>
+
+<div class="progress" id="progress"></div>
+
+<div class="score-panel" id="scorePanel">
+  <div class="score-box">
+    <div class="small">Điểm của em</div>
+    <div class="big" id="scoreValue">0 / 10</div>
+    <div class="small" id="scoreDetail"></div>
+  </div>
+</div>
+
+<main id="quizRoot"></main>
+
+<div class="toolbar">
+  <button id="submitBtn">Nộp bài</button>
+  <button id="reviewBtn" class="secondary" disabled>Xem lại bài (đáp án &amp; giải thích)</button>
+  <button id="resetBtn" class="secondary">Làm lại</button>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+// Mỗi section có thể có 1 đoạn văn/ngữ cảnh (passageHtml) hiển thị 1 lần trước nhóm câu hỏi.
+const sections = [
+  {
+    title: "6. Sắp xếp câu & chọn câu kết thúc phù hợp",
+    passageHtml: `
+      <p><strong>My New Healthy Habits</strong></p>
+      <p>a. Now, I try to eat more vegetables and fresh fruits every day.<br>
+      b. I've also started drinking more water instead of soda.<br>
+      c. Hi! I just wanted to tell you about some changes about my diet.<br>
+      d. I feel more energetic and I think it's helping me stay in shape!</p>
+      <p>_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _<br>Best, Emma.</p>
+    `,
+    questions: [
+      {
+        num: 17,
+        text: "Chọn thứ tự sắp xếp đúng để tạo thành một đoạn thư hoàn chỉnh.",
+        options: [
+          {k:"A", t:"c – a – b – d"},
+          {k:"B", t:"c – b – a – d"},
+          {k:"C", t:"a – c – b – d"},
+          {k:"D", t:"c – a – d – b"}
+        ],
+        answer: "A",
+        explain: "Câu (c) giới thiệu chủ đề (thay đổi trong chế độ ăn) → (a) thói quen tốt thứ nhất (ăn nhiều rau quả) → (b) thói quen tốt thứ hai (uống nhiều nước hơn) → (d) câu kết luận, cảm nhận chung. Thứ tự hợp lý: c – a – b – d."
+      },
+      {
+        num: 18,
+        text: "Chọn câu kết thúc bức thư/đoạn hội thoại ở câu 17 phù hợp nhất.",
+        options: [
+          {k:"A", t:"I think soda is harmful for to my health!"},
+          {k:"B", t:"I need to play sports more."},
+          {k:"C", t:"Write back soon and tell me your thoughts."},
+          {k:"D", t:"I forgot to do my homework last week."}
+        ],
+        answer: "C",
+        explain: "Đây là một bức thư gửi bạn (Best, Emma), nên câu kết thường mời người nhận hồi âm. 'Write back soon and tell me your thoughts.' là câu kết phù hợp nhất cho một lá thư thân mật."
+      }
+    ]
+  },
+  {
+    title: "7. Điền từ vào đoạn văn (Cloze test)",
+    passageHtml: `
+      <p>Many people are trying to live a healthier lifestyle these days. One important way to improve your health is to avoid eating too much junk food. Junk food contains a lot of calories but very few nutrients. It can <strong>(19) ____</strong> your energy levels and increase your <strong>(20) ____</strong> of becoming overweight or even obese.</p>
+      <p>Experts <strong>(21) ____</strong> people to eat more fresh fruits and vegetables, drink water, and exercise regularly. A balanced diet and enough sleep will help you <strong>(22) ____</strong> from illness more quickly and stay in good shape.</p>
+      <p>You should also try to <strong>(23) ____</strong> bad habits like skipping meals or staying up too late. If you're not sure how to start, ask a doctor or a nutrition <strong>(24) ____</strong> for advice.</p>
+    `,
+    questions: [
+      {num:19, text:"Chọn từ thích hợp cho chỗ trống (19).", options:[{k:"A",t:"decrease"},{k:"B",t:"avoid"},{k:"C",t:"cure"},{k:"D",t:"ignore"}], answer:"A",
+       explain:"Junk food làm 'giảm' (decrease) mức năng lượng, vì nó nhiều calo nhưng ít dưỡng chất."},
+      {num:20, text:"Chọn từ thích hợp cho chỗ trống (20).", options:[{k:"A",t:"disease"},{k:"B",t:"risk"},{k:"C",t:"temperature"},{k:"D",t:"painkiller"}], answer:"B",
+       explain:"'Increase your risk of becoming overweight' = làm tăng nguy cơ béo phì. 'Risk' (nguy cơ) là từ phù hợp."},
+      {num:21, text:"Chọn từ thích hợp cho chỗ trống (21).", options:[{k:"A",t:"advise"},{k:"B",t:"provide"},{k:"C",t:"ignore"},{k:"D",t:"operate"}], answer:"A",
+       explain:"'Experts advise people to...' = các chuyên gia khuyên mọi người nên... Đây là cấu trúc quen thuộc advise sb to do sth."},
+      {num:22, text:"Chọn từ thích hợp cho chỗ trống (22).", options:[{k:"A",t:"result"},{k:"B",t:"suffer"},{k:"C",t:"recover"},{k:"D",t:"lose"}], answer:"C",
+       explain:"'Recover from illness' = hồi phục sau bệnh tật. Chế độ ăn cân bằng và ngủ đủ giúp ta hồi phục nhanh hơn."},
+      {num:23, text:"Chọn từ thích hợp cho chỗ trống (23).", options:[{k:"A",t:"break"},{k:"B",t:"get"},{k:"C",t:"cut"},{k:"D",t:"put"}], answer:"A",
+       explain:"'Break a bad habit' = từ bỏ một thói quen xấu. Đây là cụm động từ cố định trong tiếng Anh."},
+      {num:24, text:"Chọn từ thích hợp cho chỗ trống (24).", options:[{k:"A",t:"patient"},{k:"B",t:"medicine"},{k:"C",t:"diet"},{k:"D",t:"expert"}], answer:"D",
+       explain:"'A nutrition expert' = chuyên gia dinh dưỡng. Câu nói về việc hỏi ý kiến bác sĩ hoặc chuyên gia dinh dưỡng."}
+    ]
+  },
+  {
+    title: "8. Chọn câu gần nghĩa nhất",
+    questions: [
+      {num:25, text:"Ben watches TV too much so he has a headache.", options:[
+        {k:"A", t:"Ben has a headache because he never watches TV."},
+        {k:"B", t:"Ben has a headache because he watches lots of TV."},
+        {k:"C", t:"Ben watches TV to help with his headache."},
+        {k:"D", t:"Ben never gets a headache when he watches TV."}
+      ], answer:"B",
+      explain:"Câu gốc: Ben xem TV quá nhiều nên bị đau đầu → nguyên nhân là xem TV nhiều. Câu B diễn đạt đúng quan hệ nhân quả này."},
+      {num:26, text:"You can avoid getting cavities by brushing your teeth twice a day.", options:[
+        {k:"A", t:"Brushing your teeth twice a day causes more cavities."},
+        {k:"B", t:"Cavities will appear if you don't brush your teeth."},
+        {k:"C", t:"You can avoid getting cavities by eating lots of sweets."},
+        {k:"D", t:"Brushing your teeth twice a day helps you get more cavities."}
+      ], answer:"B",
+      explain:"Câu gốc: đánh răng 2 lần/ngày giúp tránh sâu răng. Câu B nói theo chiều ngược lại nhưng cùng ý nghĩa: nếu không đánh răng thì sẽ bị sâu răng. Các phương án A và D nói ngược nghĩa (đánh răng gây sâu răng), còn C sai hoàn toàn về nội dung."}
+    ]
+  },
+  {
+    title: "9. Sắp xếp từ thành câu đúng",
+    questions: [
+      {num:27, text:"David / eat / lots of junk food / he / not do exercise.", options:[
+        {k:"A", t:"David eats lots of junk food and he doesn't do exercise."},
+        {k:"B", t:"David eats a lots of food and he doesn't do exercises."},
+        {k:"C", t:"David eat junk food but he don't do exercise."},
+        {k:"D", t:"David eat lots of junk food and he doesn't do exercises."}
+      ], answer:"A",
+      explain:"Chủ ngữ số ít (David) → động từ chia 'eats', 'doesn't do'. Câu A đúng ngữ pháp và giữ đúng nghĩa 'lots of junk food' (không phải 'a lots of' hay 'exercises')."},
+      {num:28, text:"Elena / should / sleep more / try / relax / more.", options:[
+        {k:"A", t:"Elena should sleep more and relaxing more."},
+        {k:"B", t:"Elena should to sleep more and try relaxing more."},
+        {k:"C", t:"Elena should sleeping more and try to relax more."},
+        {k:"D", t:"Elena should sleep more and try to relax more."}
+      ], answer:"D",
+      explain:"Sau 'should' dùng động từ nguyên mẫu không 'to' (should sleep), và 'try to relax' đúng cấu trúc 'try to do sth'. Câu D đúng ngữ pháp hoàn toàn."}
+    ]
+  },
+  {
+    title: "10. Đọc biển báo / thông báo",
+    questions: [
+      {num:29, text:"Biển báo 'FACE MASKS REQUIRED' (kèm hình khẩu trang) có nghĩa là gì?", options:[
+        {k:"A", t:"Only students need to wear face masks."},
+        {k:"B", t:"You should only wear face masks are during lunchtime."},
+        {k:"C", t:"You must wear a face mask in this area."},
+        {k:"D", t:"Face masks are optional if you feel healthy."}
+      ], answer:"C",
+      explain:"'FACE MASKS REQUIRED' nghĩa là bắt buộc phải đeo khẩu trang trong khu vực này → đáp án C diễn đạt đúng nghĩa 'must' (bắt buộc)."},
+      {num:30, text:`Tin nhắn: "Hi sweetie, remember to eat well, drink water, and get some rest. Your body needs care just like anything else. Stay healthy—love you, Mommy!" — Mẹ muốn nhắn nhủ điều gì với con gái?`, options:[
+        {k:"A", t:"You should take good care of your health."},
+        {k:"B", t:"You can skip meals if you're too busy."},
+        {k:"C", t:"Be careful with your food and drink."},
+        {k:"D", t:"Remember to drink water when you do exercise."}
+      ], answer:"A",
+      explain:"Tin nhắn nhắc con ăn uống đầy đủ, uống nước, nghỉ ngơi và chăm sóc cơ thể — ý chung nhất là khuyên con chăm sóc sức khỏe bản thân tốt (A), các đáp án còn lại chỉ là chi tiết nhỏ hoặc không đúng nội dung."}
+    ]
+  },
+  {
+    title: "11a. Đọc hiểu đoạn văn về Meliha",
+    passageHtml: `
+      <p>Meliha and her children live in St. Paul. She is from Somalia and came to the US five years ago. Many things are different in America. You can buy junk food with lots of salt, sugar, and oil here. Americans don't walk as much as people in Somalia. Instead, you can drive a car or take the bus. Meliha notices that many people in America are <strong>overweight</strong>. Her children like junk food such as hamburgers and French fries, and she does too. She has noticed that she has gained weight since moving to America. Her children <strong>prefer</strong> watching TV rather than playing outside. Meliha doesn't walk very much because she has a car. Her doctor advises her to eat more fruits and vegetables. He also says that eating too much junk food like chips, fries, and sugary snacks is bad for her health and that she needs to get more exercise.</p>
+    `,
+    questions: [
+      {num:31, text:"Where does Meliha live?", options:[{k:"A",t:"Somalia"},{k:"B",t:"St. Paul"},{k:"C",t:"Africa"},{k:"D",t:"American"}], answer:"B",
+       explain:"Câu đầu đoạn văn nói rõ: 'Meliha and her children live in St. Paul.'"},
+      {num:32, text:"How long has Meliha been in the US?", options:[{k:"A",t:"Ten years"},{k:"B",t:"Two years"},{k:"C",t:"Five years"},{k:"D",t:"One year"}], answer:"C",
+       explain:"Đoạn văn ghi: 'She...came to the US five years ago.' → cô ấy đã ở Mỹ 5 năm."},
+      {num:33, text:"What thing that Meliha notice about people in America?", options:[
+        {k:"A", t:"They walk a lot every day."},
+        {k:"B", t:"Many people are overweight."},
+        {k:"C", t:"They eat only healthy food."},
+        {k:"D", t:"Everyone rides bicycles."}
+      ], answer:"B",
+      explain:"Đoạn văn nói: 'Meliha notices that many people in America are overweight.' → đáp án B đúng."},
+      {num:34, text:'Từ "overweight" trong bài gần nghĩa nhất với từ nào?', options:[{k:"A",t:"Healthy"},{k:"B",t:"Thin"},{k:"C",t:"Fat"},{k:"D",t:"Active"}], answer:"C",
+       explain:"'Overweight' nghĩa là thừa cân, gần nghĩa với 'fat' (béo)."},
+      {num:35, text:'Từ "prefer" trong bài trái nghĩa với từ nào?', options:[{k:"A",t:"Like"},{k:"B",t:"Hate"},{k:"C",t:"Choose"},{k:"D",t:"Enjoy"}], answer:"B",
+       explain:"'Prefer' nghĩa là thích hơn/ưa thích, trái nghĩa với 'hate' (ghét)."},
+      {num:36, text:"Which of the following statements is NOT TRUE according to the passage?", options:[
+        {k:"A", t:"Meliha and her children now live in the USA."},
+        {k:"B", t:"Americans walk more than people in Somalia."},
+        {k:"C", t:"Meliha has gained weight since moving to America."},
+        {k:"D", t:"Meliha's doctor advises her to eat more healthy food."}
+      ], answer:"B",
+      explain:"Đoạn văn nói ngược lại: 'Americans don't walk as much as people in Somalia.' → người Mỹ đi bộ ÍT hơn người Somalia, nên đáp án B là câu KHÔNG đúng."}
+    ]
+  },
+  {
+    title: "11b. Điền câu vào đoạn văn (Fast food)",
+    passageHtml: `
+      <p>Eating fast food is very common in many countries today because <strong>(37) ____</strong>. However, fast food often contains a lot of salt, sugar, and unhealthy fats, which can be <strong>(38) ____</strong>. People who eat too much fast food may gain weight and feel tired or unhealthy. It is important to enjoy fast food only a few times a month and <strong>(39) ____</strong>. By choosing healthier foods most of the time, <strong>(40) ____</strong></p>
+      <p><strong>A</strong> – we can keep our bodies strong and avoid health problems.<br>
+      <strong>B</strong> – bad for our health if eaten too often.<br>
+      <strong>C</strong> – try to eat more fresh fruits, vegetables, and homemade meals.<br>
+      <strong>D</strong> – it is convenient, and tasty.</p>
+    `,
+    questions: [
+      {num:37, text:"Chọn phương án phù hợp cho chỗ trống (37).", options:[{k:"A",t:"we can keep our bodies strong and avoid health problems"},{k:"B",t:"bad for our health if eaten too often"},{k:"C",t:"try to eat more fresh fruits, vegetables, and homemade meals"},{k:"D",t:"it is convenient, and tasty"}], answer:"D",
+       explain:"Chỗ trống (37) giải thích lý do fast food phổ biến → 'it is convenient, and tasty' (tiện lợi và ngon) là lý do hợp lý."},
+      {num:38, text:"Chọn phương án phù hợp cho chỗ trống (38).", options:[{k:"A",t:"we can keep our bodies strong and avoid health problems"},{k:"B",t:"bad for our health if eaten too often"},{k:"C",t:"try to eat more fresh fruits, vegetables, and homemade meals"},{k:"D",t:"it is convenient, and tasty"}], answer:"B",
+       explain:"Câu nói về muối, đường, chất béo không lành mạnh 'which can be ____' → 'bad for our health if eaten too often' (có hại nếu ăn quá thường xuyên) phù hợp nhất."},
+      {num:39, text:"Chọn phương án phù hợp cho chỗ trống (39).", options:[{k:"A",t:"we can keep our bodies strong and avoid health problems"},{k:"B",t:"bad for our health if eaten too often"},{k:"C",t:"try to eat more fresh fruits, vegetables, and homemade meals"},{k:"D",t:"it is convenient, and tasty"}], answer:"C",
+       explain:"Câu khuyên nên ăn fast food ít lại và '____' → 'try to eat more fresh fruits, vegetables, and homemade meals' (cố gắng ăn nhiều rau quả và đồ ăn tự nấu) là lời khuyên tiếp theo hợp lý."},
+      {num:40, text:"Chọn phương án phù hợp cho chỗ trống (40).", options:[{k:"A",t:"we can keep our bodies strong and avoid health problems"},{k:"B",t:"bad for our health if eaten too often"},{k:"C",t:"try to eat more fresh fruits, vegetables, and homemade meals"},{k:"D",t:"it is convenient, and tasty"}], answer:"A",
+       explain:"Câu kết: 'By choosing healthier foods most of the time, ____' → 'we can keep our bodies strong and avoid health problems' (chúng ta có thể giữ cơ thể khỏe mạnh và tránh bệnh tật) là kết luận hợp lý."}
+    ]
+  }
+];
+
+/* ---------------- RENDER ---------------- */
+const root = document.getElementById("quizRoot");
+const allQuestions = [];
+sections.forEach(sec => sec.questions.forEach(q => allQuestions.push(q)));
+const totalQ = allQuestions.length;
+
+function buildUI(){
+  root.innerHTML = "";
+  sections.forEach(sec => {
+    const secEl = document.createElement("div");
+    secEl.className = "section";
+
+    const h = document.createElement("h2");
+    h.className = "section-title";
+    h.textContent = sec.title;
+    secEl.appendChild(h);
+
+    if(sec.passageHtml){
+      const p = document.createElement("div");
+      p.className = "passage";
+      p.innerHTML = sec.passageHtml;
+      secEl.appendChild(p);
+    }
+
+    sec.questions.forEach(q => {
+      const card = document.createElement("div");
+      card.className = "qcard";
+      card.id = "qcard-" + q.num;
+
+      const head = document.createElement("div");
+      head.className = "qhead";
+      head.innerHTML = `<span class="qnum">${q.num}.</span><span class="qtext">${q.text}</span>`;
+      card.appendChild(head);
+
+      const opts = document.createElement("div");
+      opts.className = "options";
+      opts.id = "opts-" + q.num;
+
+      q.options.forEach(o => {
+        const label = document.createElement("label");
+        label.className = "opt";
+        label.id = `opt-${q.num}-${o.k}`;
+        label.innerHTML = `<input type="radio" name="q${q.num}" value="${o.k}"> <span><strong>${o.k}.</strong> ${o.t}</span>`;
+        label.querySelector("input").addEventListener("change", () => {
+          opts.querySelectorAll(".opt").forEach(el => el.classList.remove("selected"));
+          label.classList.add("selected");
+        });
+        opts.appendChild(label);
+      });
+      card.appendChild(opts);
+
+      const exp = document.createElement("div");
+      exp.className = "explain";
+      exp.id = "explain-" + q.num;
+      exp.innerHTML = `<strong>Đáp án đúng: ${q.answer}.</strong> ${q.explain}`;
+      card.appendChild(exp);
+
+      secEl.appendChild(card);
+    });
+
+    root.appendChild(secEl);
+  });
+
+  updateProgress();
+  root.addEventListener("change", updateProgress);
+}
+
+function updateProgress(){
+  const answered = allQuestions.filter(q => document.querySelector(`input[name="q${q.num}"]:checked`)).length;
+  document.getElementById("progress").textContent = `Đã trả lời: ${answered} / ${totalQ} câu`;
+}
+
+/* ---------------- SCORING ---------------- */
+let submitted = false;
+
+// ================= GOOGLE SHEETS =================
+// Dán URL Web App của Google Apps Script vào giữa hai dấu ngoặc kép.
+// Ví dụ: https://script.google.com/macros/s/XXXXXXXX/exec
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzof5kOimv_L3K5nkmQtrowqL6CJq0tQ9B2M3Dq6dA989GTQ0_MOcT0PQQOW2MPPPqo/exec";
+
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  if (submitted) return;
+
+  const studentName = document.getElementById("studentName").value.trim();
+  const studentClass = document.getElementById("studentClass").value.trim();
+  const status = document.getElementById("submitStatus");
+
+  if (!studentName) {
+    alert("Vui lòng nhập Họ và tên trước khi nộp bài.");
+    document.getElementById("studentName").focus();
+    return;
+  }
+
+  if (!studentClass) {
+    alert("Vui lòng nhập Lớp trước khi nộp bài.");
+    document.getElementById("studentClass").focus();
+    return;
+  }
+
+  let correct = 0;
+  allQuestions.forEach(q => {
+    const chosen = document.querySelector(`input[name="q${q.num}"]:checked`);
+    if (chosen && chosen.value === q.answer) correct++;
+  });
+
+  const score10 = (correct / totalQ) * 10;
+  const scoreDisplay = score10.toFixed(1).replace(/\.0$/, "");
+
+  document.getElementById("scoreValue").textContent = scoreDisplay + " / 10";
+  document.getElementById("scoreDetail").textContent =
+    `Trả lời đúng ${correct} / ${totalQ} câu`;
+  document.getElementById("scorePanel").classList.add("show");
+  document.getElementById("reviewBtn").disabled = false;
+  submitted = true;
+
+  // Khóa các lựa chọn sau khi nộp bài, đồng thời tô đúng/sai ngay.
+  allQuestions.forEach(q => {
+    const chosen = document.querySelector(`input[name="q${q.num}"]:checked`);
+    document.querySelectorAll(`input[name="q${q.num}"]`)
+      .forEach(inp => inp.disabled = true);
+
+    const correctLabel = document.getElementById(`opt-${q.num}-${q.answer}`);
+    if (correctLabel) correctLabel.classList.add("correct-answer");
+
+    if (chosen) {
+      const chosenLabel = document.getElementById(`opt-${q.num}-${chosen.value}`);
+      if (chosen.value === q.answer) {
+        chosenLabel.insertAdjacentHTML(
+          "beforeend",
+          ' <span class="tag right">Đúng</span>'
+        );
+      } else {
+        chosenLabel.classList.add("wrong-answer");
+        chosenLabel.insertAdjacentHTML(
+          "beforeend",
+          ' <span class="tag wrong">Sai</span>'
+        );
+      }
+    }
+  });
+
+  // Gửi kết quả sang Google Apps Script.
+  // Dùng URLSearchParams để tránh CORS preflight và tương thích tốt với Apps Script.
+  if (!GOOGLE_SCRIPT_URL.includes("/exec")) {
+    status.textContent =
+      "⚠️ Bài đã chấm điểm, nhưng chưa cấu hình URL Google Apps Script.";
+    status.style.color = "var(--wrong)";
+  } else {
+    const payload = new URLSearchParams({
+      name: studentName,
+      className: studentClass,
+      score: scoreDisplay,
+      total: String(totalQ),
+      correct: String(correct),
+      assignment: "GM7 - Day 18",
+      source: "GitHub Pages"
+    });
+
+    try {
+      status.textContent = "Đang gửi kết quả...";
+      status.style.color = "var(--muted)";
+
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+        },
+        body: payload.toString()
+      });
+
+      status.textContent =
+        "✅ Đã nộp bài và gửi kết quả. Giáo viên đã nhận được bài.";
+      status.style.color = "var(--right)";
+    } catch (error) {
+      console.error(error);
+      status.textContent =
+        "⚠️ Bài đã chấm điểm nhưng chưa gửi được kết quả. Vui lòng báo giáo viên.";
+      status.style.color = "var(--wrong)";
+    }
+  }
+
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.getElementById("reviewBtn").addEventListener("click", () => {
+  const showing = document.querySelectorAll(".explain.show").length > 0;
+  document.querySelectorAll(".explain").forEach(el => {
+    el.classList.toggle("show", !showing);
+  });
+  document.getElementById("reviewBtn").textContent = showing
+    ? "Xem lại bài (đáp án & giải thích)"
+    : "Ẩn đáp án & giải thích";
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  buildUI();
+  document.getElementById("scorePanel").classList.remove("show");
+  document.getElementById("reviewBtn").disabled = true;
+  document.getElementById("reviewBtn").textContent = "Xem lại bài (đáp án & giải thích)";
+  document.getElementById("submitStatus").textContent = "";
+  submitted = false;
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+buildUI();
+</script>
+</body>
+</html>
